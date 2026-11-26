@@ -15,13 +15,15 @@ EXE="${RELEASE_DIR}/examples/example_moldyn"
 DT=${DT:-0.5}            # фс; 2 фс неустойчиво
 NSTEPS=${NSTEPS:-4000000} # 4e6 x 0.5 фс = 2 нс
 EVERY=${EVERY:-5000}      # строка лога каждые 2.5 пс
+NH=${NH:-0}              # шаги нагрева (-h); 0 = без стадии нагрева
+NE=${NE:-0}              # шаги уравновешивания (-e); 0 = без стадии уравновешивания
 
 run_case () {   # $1=имя $2=T_низ $3=T_верх $4=g $5=seed
   export GW_ENABLE=1 GW_G=$4 GW_ZLO=-8.0 GW_ZHI=8.0 GW_TLO=$2 GW_THI=$3 GW_NBINS=16 GW_EVERY=${EVERY} GW_SEED=$5
   export GW_OUT="${HERE}/$1_s$5.gw.log"
   T0=$(( ($2 + $3) / 2 ))
-  # -E: без термостата вообще (с патчем v2 — и без стадий нагрева); -B 0: без оптимизации ячейки
-  "${EXE}" -E -B 0 -T ${T0} -t ${DT} -N ${NSTEPS} -f 200000 -v 15 \
+  # -E: без термостата; -h/-e: число шагов нагрева/уравновешивания (NH/NE); -B 0: без оптимизации ячейки
+  "${EXE}" -E -B 0 -h ${NH} -e ${NE} -T ${T0} -t ${DT} -N ${NSTEPS} -f 200000 -v 15 \
       "${HERE}/${GPR:-ne_column.gpr}" "${HERE}/ne_column.box" "${HERE}/$1_s$5.traj" > "${HERE}/$1_s$5.stdout" 2>&1
 }
 
